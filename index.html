@@ -449,18 +449,20 @@ footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;justify
 <section id="welcome" hidden aria-label="Set up your profile">
  <div class="wrap">
   <h1 id="wTitle">Salvē! Welcome to Lūdus</h1>
-  <p style="color:#cfe0ff;max-width:60ch">No account needed. Choose how you'd like to be addressed and pick a character to study with.</p>
+  <p id="wIntro" style="color:#cfe0ff;max-width:60ch"></p>
+  <div id="wModeBox" style="margin-top:16px"><div class="seg" id="wMode"><button data-v="new">I'm new</button><button data-v="back">I've played before</button></div></div>
   <div class="wgrid" style="margin-top:24px">
    <div>
-    <span class="lb">Title</span>
-    <div class="seg" id="wTitles" style="margin-bottom:18px"></div>
+    <div class="wNewOnly"><span class="lb">Title</span>
+    <div class="seg" id="wTitles" style="margin-bottom:18px"></div></div>
     <label class="lb" for="wName">Your name</label>
     <input type="text" id="wName" maxlength="24" autocomplete="given-name" placeholder="e.g. Anthony">
-    <div class="preview"><i class="av" id="wAv"></i><div><span class="small" style="color:#bcd2ff">You'll be greeted as</span><br><b id="wPrev">Salvē!</b></div></div>
-    <div class="row" style="margin-top:20px"><button class="btn white" id="wGo" type="button">Start revising</button><button class="btn ghost" id="wCancel" type="button" style="color:#fff" hidden>Cancel</button></div>
+    <div id="wPinBox" style="margin-top:16px"><label class="lb" for="wPin" id="wPinLab">Choose a 4-digit PIN</label><input type="password" id="wPin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" style="max-width:160px;letter-spacing:.4em;font-size:22px;text-align:center"><p class="small" id="wPinHint" style="color:#bcd2ff;margin:6px 0 0">Use your name and this PIN to carry on from another device. Don't use a bank PIN.</p></div>
+    <div class="preview wNewOnly"><i class="av" id="wAv"></i><div><span class="small" style="color:#bcd2ff">You'll be greeted as</span><br><b id="wPrev">Salvē!</b></div></div>
+    <div class="row" style="margin-top:20px"><button class="btn white" id="wGo" type="button">Start revising</button><button class="btn ghost" id="wCancel" type="button" style="color:#fff" hidden>Cancel</button><button class="btn ghost" id="wSwitch" type="button" style="color:#ffb3bb" hidden>Switch player</button></div>
     <p class="small" id="wErr" style="color:#ffb3bb" hidden>Please type your name first.</p>
    </div>
-   <div><span class="lb">Choose your character</span><div class="avs" id="wAvs"></div></div>
+   <div class="wNewOnly"><span class="lb">Choose your character</span><div class="avs" id="wAvs"></div></div>
   </div>
  </div>
 </section>
@@ -570,10 +572,18 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const RN=['','I','II','III','IV','V'];
 const KEY='ludus-latin-v1';
-let S={profile:null,xp:0,streak:0,last:'',known:{},best:{},sent:{},tabs:{},stories:{},spot:0,star:{},daily:{},pid:'',snd:{on:false,what:'both',auto:true,rate:0.9}};
+const newId=()=>crypto.randomUUID?crypto.randomUUID():'p'+Date.now()+Math.random().toString(36).slice(2);
+const DEF=()=>({profile:null,xp:0,streak:0,last:'',known:{},best:{},sent:{},tabs:{},stories:{},spot:0,star:{},daily:{},pid:newId(),pin:'',snd:{on:false,what:'both',auto:true,rate:0.9}});
+let S=DEF();
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-if(!S.pid)S.pid=(crypto.randomUUID?crypto.randomUUID():'p'+Date.now()+Math.random().toString(36).slice(2));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncLater()};
+// ---------- online progress (name + PIN)
+const snap=()=>{const o={...S};delete o.pin;delete o.snd;return o};
+async function rpc(fn,body,keep){const r=await fetch(LB_CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:LB.h(),body:JSON.stringify(body),keepalive:!!keep});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+let syncT=0;
+function syncNow(keep){if(!S.pin||!S.profile||!LB.on())return Promise.resolve();clearTimeout(syncT);return rpc('ludus_save',{p_name:S.profile.name,p_pin:S.pin,p_data:snap()},keep).catch(()=>{})}
+function syncLater(){if(!S.pin||!S.profile)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),2500)}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncNow(true)});
 const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function touchDay(){const t=ds(new Date());if(S.last===t)return;const y=new Date();y.setDate(y.getDate()-1);S.streak=S.last===ds(y)?S.streak+1:1;S.last=t}
 function addXP(n){n=Math.max(0,Math.round(n));S.xp+=n;const t=ds(new Date());S.daily[t]=(S.daily[t]||0)+n;touchDay();save();if(n)LB.push()}
@@ -606,20 +616,50 @@ const chVals=(all=true)=>[...(all?[['all','All']]:[]),...[1,2,3,4,5].map(c=>[c,R
 const TITLES=['Mr','Ms','Mrs','Miss','Mx','Dr','Prof','None'];
 const who=()=>{const p=S.profile;if(!p)return '';return (p.title&&p.title!=='None'?p.title+' ':'')+p.name};
 let W={title:'Mr',av:'legion'};
-function openWelcome(edit){
- const p=S.profile||{};W={title:p.title||'None',av:p.av||'legion'};$('#wName').value=p.name||'';
- $('#wTitle').textContent=edit?'Edit your profile':'Salvē! Welcome to Lūdus';$('#wGo').textContent=edit?'Save':'Start revising';$('#wCancel').hidden=!edit;
+function openWelcome(mode){
+ if(mode===true)mode='edit';if(mode===false||!mode)mode='new';
+ const p=S.profile||{};W={title:p.title||'None',av:p.av||'legion',mode};$('#wName').value=mode==='back'?'':p.name||'';$('#wPin').value='';$('#wErr').hidden=true;
+ const edit=mode==='edit',back=mode==='back',setpin=mode==='setpin';
+ $('#wTitle').textContent=edit?'Edit your profile':back?'Welcome back!':setpin?'Set your PIN':'Salvē! Welcome to Lūdus';
+ $('#wIntro').textContent=edit?'Change your title or character. Your name stays the same because you use it to sign in.':back?'Type the name and 4-digit PIN you chose before, and your progress will come back.':setpin?'Choose a 4-digit PIN. With your name and PIN you can carry on from any device, and your progress is saved online.':'No account needed. Pick a title, your name, a character and a 4-digit PIN you will remember.';
+ $('#wGo').textContent=edit?'Save':back?'Continue':setpin?'Save my PIN':'Start revising';$('#wGo').disabled=false;$('#wCancel').hidden=!edit;
+ $('#wModeBox').hidden=edit||setpin;segSet($('#wMode'),back?'back':'new',v=>openWelcome(v));
+ $$('.wNewOnly').forEach(x=>x.hidden=back);$('#wPinBox').hidden=edit;$('#wSwitch').hidden=!edit;$('#wSwitch').textContent='Switch player';swArm=false;
+ $('#wName').readOnly=edit;$('#wPinLab').textContent=back?'Your PIN':'Choose a 4-digit PIN';$('#wPinHint').hidden=back;
  seg($('#wTitles'),TITLES.map(t=>[t,t]),W.title,v=>{W.title=v;wPrev()});
  $('#wAvs').innerHTML=AV.map(a=>`<button type="button" data-v="${a.id}" aria-pressed="${a.id===W.av}"><i class="av">${avSvg(a.id)}</i>${esc(a.name)}</button>`).join('');
  $('#wAvs').onclick=e=>{const b=e.target.closest('button');if(!b)return;W.av=b.dataset.v;$$('#wAvs button').forEach(x=>x.setAttribute('aria-pressed',x===b));wPrev()};
- wPrev();$('#welcome').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('#wName').focus(),50)}
+ wPrev();$('#welcome').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>(setpin?$('#wPin'):$('#wName')).focus(),50)}
 function wPrev(){const n=$('#wName').value.trim();$('#wPrev').textContent='Salvē, '+((W.title!=='None'?W.title+' ':'')+(n||'…'))+'!';$('#wAv').innerHTML=avSvg(W.av);$('#wErr').hidden=true}
 $('#wName').addEventListener('input',wPrev);
 $('#wName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#wGo').click()});
-$('#wGo').onclick=()=>{const n=$('#wName').value.trim();if(!n){$('#wErr').hidden=false;$('#wName').focus();return}S.profile={name:n,title:W.title,av:W.av};save();LB.push();$('#welcome').hidden=true;document.body.style.overflow='';renderMe();route()};
-$('#wCancel').onclick=()=>{$('#welcome').hidden=true;document.body.style.overflow=''};
+$('#wPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('#wGo').click()});
+$('#wPin').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);$('#wErr').hidden=true});
+const wClose=()=>{$('#welcome').hidden=true;document.body.style.overflow='';renderMe();route()};
+let swArm=false;
+$('#wGo').onclick=async()=>{const n=$('#wName').value.trim().replace(/\s+/g,' '),pin=$('#wPin').value,m=W.mode,btn=$('#wGo');
+ const err=t=>{$('#wErr').textContent=t;$('#wErr').hidden=false;btn.disabled=false;btn.textContent=m==='back'?'Continue':m==='setpin'?'Save my PIN':m==='edit'?'Save':'Start revising'};
+ if(!n){err('Please type your name first.');$('#wName').focus();return}
+ if(m==='edit'){S.profile={...S.profile,title:W.title,av:W.av};save();LB.push();wClose();return}
+ if(!/^[0-9]{4}$/.test(pin)){err('Your PIN must be exactly 4 digits.');$('#wPin').focus();return}
+ if(!LB.on()){if(m==='back'){err('Signing in needs the online version of Lūdus.');return}S.profile={name:n,title:W.title,av:W.av};save();wClose();return}
+ btn.disabled=true;btn.textContent='Please wait…';
+ try{
+  if(m==='back'){const r=await rpc('ludus_load',{p_name:n,p_pin:pin});if(!r){err("That name and PIN don't match. Check both and try again.");return}
+   const snd=S.snd;S=Object.assign(DEF(),r.data||{});S.pid=r.pid;S.pin=pin;S.snd=snd;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+   FC.i=0;stopGame();btn.disabled=false;LB.cache={};wClose();return}
+  const prev=S.profile;S.profile={name:n,title:W.title,av:W.av};
+  const res=await rpc('ludus_claim',{p_name:n,p_pin:pin,p_pid:S.pid,p_data:snap()});
+  if(res==='taken'){S.profile=prev;err(m==='setpin'?'Someone else already uses this name. Change it a little, for example add your surname initial.':'Someone already uses this name. If it is you, choose "I\'ve played before". If not, add your surname initial, e.g. "Anthony N."');return}
+  if(res!=='ok'){S.profile=prev;err('Please use a name of up to 24 letters and a 4-digit PIN.');return}
+  S.pin=pin;save();LB.push();btn.disabled=false;wClose();
+ }catch(e){if(m==='back'){err('Could not connect. Check your internet connection and try again.');return}
+  S.profile={name:n,title:W.title,av:W.av};S.pinSkip=1;save();btn.disabled=false;wClose()}};
+$('#wSwitch').onclick=async e=>{const b=e.target;if(!swArm){swArm=true;b.textContent=S.pin?'Tap again to sign out':'Tap again: progress on this device will be lost';return}
+ swArm=false;await syncNow();const snd=S.snd;S=DEF();S.snd=snd;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}LB.cache={};renderMe();openWelcome('back')};
+$('#wCancel').onclick=()=>{swArm=false;$('#welcome').hidden=true;document.body.style.overflow=''};
 $('#me').onclick=()=>openWelcome(true);
-function renderMe(){if(!S.profile)return;$('#meAv').innerHTML=avSvg(S.profile.av);$('#meName').textContent=who()}
+function renderMe(){if(!S.profile){$('#meAv').innerHTML='';$('#meName').textContent='Profile';return}$('#meAv').innerHTML=avSvg(S.profile.av);$('#meName').textContent=who()}
 
 // ---------- router
 const VIEWS=['home','cards','games','grammar','sentences','stories'];
@@ -939,7 +979,7 @@ window.claude?.hot?.snapshot?.(()=>({h:location.hash}));
 async function boot(){
  const el=$('#data');let txt=el.textContent.trim();
  if(txt.startsWith('{'))D=JSON.parse(txt);else{const r=await fetch('data.json');D=await r.json()}
- renderMe();sndIcon();if(!S.profile)openWelcome(false);route();LB.push()}
+ renderMe();sndIcon();route();if(!S.profile)openWelcome('new');else if(!S.pin&&!S.pinSkip&&LB.on())openWelcome('setpin');LB.push()}
 boot().catch(e=>{document.querySelector('main').insertAdjacentHTML('afterbegin',`<div class="wrap band"><p>Sorry, the study data could not be loaded.</p></div>`);console.error(e)});
 }
 </script>
