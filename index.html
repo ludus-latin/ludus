@@ -646,7 +646,7 @@ $('#wGo').onclick=async()=>{const n=$('#wName').value.trim().replace(/\s+/g,' ')
  btn.disabled=true;btn.textContent='Please wait…';
  try{
   if(m==='back'){const r=await rpc('ludus_load',{p_name:n,p_pin:pin});if(!r){err("That name and PIN don't match. Check both and try again.");return}
-   const snd=S.snd;S=Object.assign(DEF(),r.data||{});S.pid=r.pid;S.pin=pin;S.snd=snd;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+   const snd=S.snd;S=Object.assign(DEF(),r.data||{});S.pid=r.pid;S.pin=pin;S.snd=snd;if(!S.profile)S.profile={name:n,title:'None',av:'legion'};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
    FC.i=0;stopGame();btn.disabled=false;LB.cache={};wClose();return}
   const prev=S.profile;S.profile={name:n,title:W.title,av:W.av};
   const res=await rpc('ludus_claim',{p_name:n,p_pin:pin,p_pid:S.pid,p_data:snap()});
