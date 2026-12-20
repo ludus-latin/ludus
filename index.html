@@ -279,6 +279,11 @@ details.list>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex
 .ptbl tbody tr:last-child th,.ptbl tbody tr:last-child td{border-bottom:0}
 .ptbl input{border:2px solid color-mix(in srgb,var(--blue) 45%,var(--line));background:var(--card)}
 .ptbl input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
+.ptbl tr.grp th{background:var(--navy);color:#fff;text-align:left;font-size:13px;letter-spacing:.04em;padding:6px 12px;border:0}
+.ptbl tr.grp.gap th{border-top:10px solid var(--card);box-shadow:inset 0 3px 0 var(--navy)}
+:root[data-theme=dark] .ptbl tr.grp th{background:var(--blue)}
+.ptbl.sgpl td:nth-child(3),.ptbl.sgpl thead th:nth-child(3){border-left:6px double var(--navy)}
+:root[data-theme=dark] .ptbl.sgpl td:nth-child(3){border-left-color:var(--sky)}
 footer{background:var(--navy);color:#bcd2ff;font-size:14px}
 footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -817,7 +822,7 @@ function ptRender(){const t=D.tables.find(x=>x.id===PT.id);$('#ptRes').innerHTML
  const R_=t.rows.length,C=t.cols.length,n=R_*C;let mask=Array(n).fill(PT.mode==='full');
  if(PT.mode==='gap'){const k=Math.max(1,Math.round(n*PT.lvl));shuffle([...Array(n).keys()]).slice(0,k).forEach(i=>mask[i]=true)}
  PT.mask=mask;
- $('#ptTbl').innerHTML=`<thead><tr><th></th>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r,ri)=>`<tr><th scope="row">${esc(r)}</th>${t.c[ri].map((v,ci)=>mask[ri*C+ci]?`<td><input type="text" data-i="${ri*C+ci}" aria-label="${esc(r+' '+t.cols[ci])}" autocomplete="off" autocapitalize="off" spellcheck="false"></td>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ $('#ptTbl').innerHTML=`<thead><tr><th></th>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r,ri)=>{const num=/\bsg$/.test(r)?'Singular':/\bpl$/.test(r)?'Plural':'';const prev=ri?(/\bsg$/.test(t.rows[ri-1])?'Singular':/\bpl$/.test(t.rows[ri-1])?'Plural':''):'';const grp=num&&num!==prev?`<tr class="grp${ri?' gap':''}"><th colspan="${C+1}">${num}</th></tr>`:'';return grp+`<tr><th scope="row">${esc(r)}</th>${t.c[ri].map((v,ci)=>mask[ri*C+ci]?`<td><input type="text" data-i="${ri*C+ci}" aria-label="${esc(r+' '+t.cols[ci])}" autocomplete="off" autocapitalize="off" spellcheck="false"></td>`:`<td>${esc(v)}</td>`).join('')}</tr>`}).join('')}</tbody>`;$('#ptTbl').classList.toggle('sgpl',t.cols.join()==='Singular,Plural');
  const hasIn=mask.some(Boolean);$('#ptCheck').hidden=!hasIn;$('#ptShow').hidden=!hasIn;$('#ptNew').hidden=PT.mode!=='gap';$('#ptLvlBox').hidden=PT.mode!=='gap'}
 function ptCheck(show){const t=D.tables.find(x=>x.id===PT.id);if(!t)return;const C=t.cols.length;let ok=0,tot=0;
  $$('#ptTbl input').forEach(inp=>{const i=+inp.dataset.i,d=t.c[i/C|0][i%C];tot++;const g=isOk(inp.value,d,PT.strict);inp.parentNode.querySelector('.fix')?.remove();
