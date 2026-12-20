@@ -282,8 +282,13 @@ details.list>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex
 .ptbl tr.grp th{background:var(--navy);color:#fff;text-align:left;font-size:13px;letter-spacing:.04em;padding:6px 12px;border:0}
 .ptbl tr.grp.gap th{border-top:10px solid var(--card);box-shadow:inset 0 3px 0 var(--navy)}
 :root[data-theme=dark] .ptbl tr.grp th{background:var(--blue)}
-.ptbl.sgpl td:nth-child(3),.ptbl.sgpl thead th:nth-child(3){border-left:6px double var(--navy)}
-:root[data-theme=dark] .ptbl.sgpl td:nth-child(3){border-left-color:var(--sky)}
+.ptbl.sgpl .split{border-left:6px double var(--navy)}
+.ptbl.hasen tbody td{background:none}
+.ptbl.hasen tbody td.la{background:color-mix(in srgb,var(--ice) 55%,transparent)}
+.ptbl td.en{font-family:Figtree,sans-serif;font-size:14px;color:var(--mute);border-left:1px dashed var(--line);min-width:110px}
+.ptbl thead th.en{font-size:12px;font-weight:500;opacity:.85;border-left:1px dashed rgba(255,255,255,.25)}
+.ptbl td.dash{color:var(--mute);text-align:center}
+:root[data-theme=dark] .ptbl.sgpl .split{border-left-color:var(--sky)}
 footer{background:var(--navy);color:#bcd2ff;font-size:14px}
 footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -859,10 +864,15 @@ function ptList(){return D.tables.filter(t=>(PT.ch==='all'||t.ch===+PT.ch)&&(PT.
 function ptFill(){const L=ptList();$('#ptSel').innerHTML=L.map(t=>`<option value="${t.id}">${esc(t.t)}${S.tabs[t.id]!=null?' · best '+S.tabs[t.id]+'%':''}</option>`).join('');if(!L.find(t=>t.id===PT.id))PT.id=L[0]?.id;$('#ptSel').value=PT.id||'';ptRender()}
 function ptRender(){const t=D.tables.find(x=>x.id===PT.id);$('#ptRes').innerHTML='';if(!t){$('#ptTbl').innerHTML='';$('#ptTitle').textContent='No tables match';return}
  $('#ptTitle').textContent=t.t;$('#ptSrc').textContent=`Chapter ${RN[t.ch]} · ${t.g} · ${t.s}`;$('#ptNote').textContent=t.n||'';
- const R_=t.rows.length,C=t.cols.length,n=R_*C;let mask=Array(n).fill(PT.mode==='full');
- if(PT.mode==='gap'){const k=Math.max(1,Math.round(n*PT.lvl));shuffle([...Array(n).keys()]).slice(0,k).forEach(i=>mask[i]=true)}
- PT.mask=mask;
- $('#ptTbl').innerHTML=`<thead><tr><th></th>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r,ri)=>{const num=/\bsg$/.test(r)?'Singular':/\bpl$/.test(r)?'Plural':'';const prev=ri?(/\bsg$/.test(t.rows[ri-1])?'Singular':/\bpl$/.test(t.rows[ri-1])?'Plural':''):'';const grp=num&&num!==prev?`<tr class="grp${ri?' gap':''}"><th colspan="${C+1}">${num}</th></tr>`:'';return grp+`<tr><th scope="row">${esc(r)}</th>${t.c[ri].map((v,ci)=>mask[ri*C+ci]?`<td><input type="text" data-i="${ri*C+ci}" aria-label="${esc(r+' '+t.cols[ci])}" autocomplete="off" autocapitalize="off" spellcheck="false"></td>`:`<td>${esc(v)}</td>`).join('')}</tr>`}).join('')}</tbody>`;$('#ptTbl').classList.toggle('sgpl',t.cols.join()==='Singular,Plural');
+ const R_=t.rows.length,C=t.cols.length,n=R_*C,EN=!!t.en,W=C*(EN?2:1);const dash=i=>/^[–-]$/.test(t.c[i/C|0][i%C]);
+ let mask=Array(n).fill(PT.mode==='full');
+ if(PT.mode==='gap'){const ok=[...Array(n).keys()].filter(i=>!dash(i));const k=Math.max(1,Math.round(ok.length*PT.lvl));shuffle(ok).slice(0,k).forEach(i=>mask[i]=true)}
+ mask=mask.map((m,i)=>m&&!dash(i));PT.mask=mask;
+ const sgpl=t.cols.join()==='Singular,Plural';const sp=ci=>sgpl&&ci===1?' split':'';
+ const head=t.cols.map((c,ci)=>`<th class="${sp(ci)}">${esc(c)}</th>`+(EN?`<th class="en">English</th>`:'')).join('');
+ $('#ptTbl').innerHTML=`<thead><tr><th></th>${head}</tr></thead><tbody>${t.rows.map((r,ri)=>{const num=/\bsg$/.test(r)?'Singular':/\bpl$/.test(r)?'Plural':'';const prev=ri?(/\bsg$/.test(t.rows[ri-1])?'Singular':/\bpl$/.test(t.rows[ri-1])?'Plural':''):'';const grp=num&&num!==prev?`<tr class="grp${ri?' gap':''}"><th colspan="${W+1}">${num}</th></tr>`:'';
+  return grp+`<tr><th scope="row">${esc(r)}</th>${t.c[ri].map((v,ci)=>{const i=ri*C+ci;const la=mask[i]?`<td class="la${sp(ci)}"><input type="text" data-i="${i}" aria-label="${esc(r+' '+t.cols[ci])}" autocomplete="off" autocapitalize="off" spellcheck="false"></td>`:`<td class="la${sp(ci)}${dash(i)?' dash':''}">${esc(v)}</td>`;return la+(EN?`<td class="en">${esc(t.en[ri][ci])}</td>`:'')}).join('')}</tr>`}).join('')}</tbody>`;
+ $('#ptTbl').classList.toggle('sgpl',sgpl);$('#ptTbl').classList.toggle('hasen',EN);
  const hasIn=mask.some(Boolean);$('#ptCheck').hidden=!hasIn;$('#ptShow').hidden=!hasIn;$('#ptNew').hidden=PT.mode!=='gap';$('#ptLvlBox').hidden=PT.mode!=='gap'}
 function ptCheck(show){const t=D.tables.find(x=>x.id===PT.id);if(!t)return;const C=t.cols.length;let ok=0,tot=0;
  $$('#ptTbl input').forEach(inp=>{const i=+inp.dataset.i,d=t.c[i/C|0][i%C];tot++;const g=isOk(inp.value,d,PT.strict);inp.parentNode.querySelector('.fix')?.remove();
@@ -871,7 +881,7 @@ function ptCheck(show){const t=D.tables.find(x=>x.id===PT.id);if(!t)return;const
  $('#ptRes').innerHTML=`<div class="result"><b>${ok} / ${tot}</b><span>${pct===100?'Perfect. Optimē!':pct>=70?'Nearly there: look at the red cells.':'Keep going: study the corrections, then try "New gaps".'}</span></div>`}
 // spotter
 const SP={ch:'all'};
-function spotQ(){const L=D.tables.filter(t=>SP.ch==='all'||t.ch===+SP.ch);for(let tries=0;tries<50;tries++){const t=L[Math.random()*L.length|0];const C=t.cols.length;const cells=[];t.c.forEach((r,ri)=>r.forEach((v,ci)=>cells.push({v,lab:t.rows[ri]+' · '+t.cols[ci]})));const c=cells[Math.random()*cells.length|0];
+function spotQ(){const L=D.tables.filter(t=>SP.ch==='all'||t.ch===+SP.ch);for(let tries=0;tries<50;tries++){const t=L[Math.random()*L.length|0];const C=t.cols.length;const cells=[];t.c.forEach((r,ri)=>r.forEach((v,ci)=>{if(!/^[–-]$/.test(v))cells.push({v,lab:t.rows[ri]+(t.cols.length>1?' · '+t.cols[ci]:'')})}));const c=cells[Math.random()*cells.length|0];
  const same=new Set(cells.filter(x=>norm(x.v)===norm(c.v)).map(x=>x.lab));const others=[...new Set(cells.filter(x=>!same.has(x.lab)&&norm(x.v)!==norm(c.v)).map(x=>x.lab))];if(others.length<3)continue;
  return {t,form:c.v,ans:c.lab,opts:shuffle([c.lab,...shuffle(others).slice(0,3)]),also:[...same].filter(x=>x!==c.lab)}}}
 function spotGo(){const qs=Array.from({length:10},spotQ).filter(Boolean);let i=0,right=0;const a=$('#spArena');
