@@ -265,7 +265,10 @@ details.list>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex
 .lbin{padding:16px 18px 18px}.hero .lbcard p{color:var(--mute)}
 .seg.sm button{min-height:36px;padding:4px 11px;font-size:14px}
 .lbt td{vertical-align:middle;padding:7px 8px}.lbt .av{width:36px;height:36px}
-.lbt .no{font-weight:700;width:2.4em;font-size:18px}.lbt .pts{text-align:right;font-weight:700}
+.lbt .no{font-weight:700;width:2.4em;font-size:18px}.lbt .pts{font-weight:700}
+.lbt th,.lbt td{text-align:center}
+.lbt i.av{display:inline-block;vertical-align:middle}
+.ptbl td.enx,.ptbl td.enx input{font-family:Figtree,sans-serif;font-size:15px}
 .lbt tr.you td{background:var(--ice)}
 .lbt tr.top1 .no{color:#e0a400}.lbt tr.top2 .no{color:#8aa0c4}.lbt tr.top3 .no{color:#c27a3c}
 /* grammar table borders */
@@ -364,7 +367,7 @@ footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;justify
     <div class="ctrl" style="margin:0">
      <div><span class="lb">Chapters</span><div class="seg" id="gCh"></div></div>
      <div><span class="lb">Words from</span><div class="seg" id="gSet"><button data-v="both">Both sets</button><button data-v="list">Vocab list</button><button data-v="ex">Exercise words</button><button data-v="star">Starred only</button></div></div>
-     <div><span class="lb">Length</span><div class="seg" id="gLen"><button data-v="10">10</button><button data-v="20">20</button></div></div>
+     <div><span class="lb">Length</span><div class="seg" id="gLen"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button></div></div>
      <button class="btn" id="gStart" type="button">Start game</button>
     </div>
    </div>
@@ -527,12 +530,59 @@ ${Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2;return `<circle cx="${(6
 <circle cx="60" cy="62" r="27" fill="#a85b22"/><circle cx="60" cy="64" r="22" fill="#f6c46c"/><circle cx="42" cy="44" r="6" fill="#f6c46c"/><circle cx="78" cy="44" r="6" fill="#f6c46c"/>
 <path d="M50 72c0-6 4-8 10-8s10 2 10 8c0 6-4 10-10 10s-10-4-10-10z" fill="#fde3b0"/><path d="M56 68h8l-4 4z" fill="${NAVY}"/><path d="M60 72v4M54 78q6 4 12 0" fill="none" stroke="${NAVY}" stroke-width="2.2" stroke-linecap="round"/>
 ${eyes(60,9)}`},
+{id:'gladiator',name:'Gladiator',bg:'#13306e',svg:`
+<path d="M22 120c4-22 18-32 38-32s34 10 38 32z" fill="#8a5a34"/><path d="M30 100l60 20" stroke="#5e3a1f" stroke-width="7"/>
+<path d="M30 92V62c0-20 13-32 30-32s30 12 30 32v30z" fill="#c9a227"/><path d="M36 60c2-16 11-24 22-26c-9 5-14 13-15 26z" fill="#f0d36a"/>
+<rect x="24" y="86" width="72" height="8" rx="4" fill="#e0bd45"/>
+<rect x="42" y="52" width="36" height="30" rx="9" fill="${NAVY}"/><path d="M51 52v30M60 52v30M69 52v30M42 62h36M42 72h36" stroke="#e0bd45" stroke-width="2.4"/>
+<circle cx="55" cy="66" r="2" fill="#fff"/><circle cx="65" cy="66" r="2" fill="#fff"/>
+<path d="M40 34c6-20 34-20 40 0" fill="none" stroke="#e63946" stroke-width="10" stroke-linecap="round"/><path d="M44 30c6-12 26-12 32 0" fill="none" stroke="#ff7b86" stroke-width="3"/>`},
+{id:'vestal',name:'Vestal priestess',bg:'#8cc8ff',svg:`
+<path d="M26 120c0-44 12-84 34-84s34 40 34 84z" fill="#fff"/>
+<path d="M32 120c4-20 14-28 28-28s24 8 28 28z" fill="#e8f0ff"/><path d="M48 94q12 10 24 0" fill="none" stroke="#c9a227" stroke-width="3"/>
+<circle cx="60" cy="64" r="22" fill="${SKIN}"/><path d="M38 62c2-14 10-20 22-20s20 6 22 20c-6-6-12-8-22-8s-16 2-22 8z" fill="#6b4a2e"/>
+<path d="M34 60c2-20 12-30 26-30s24 10 26 30c-6-14-14-20-26-20s-20 6-26 20z" fill="#fff"/><path d="M38 50q22-12 44 0" fill="none" stroke="#e63946" stroke-width="3"/>
+${eyes(66,9)}${cheeks(73)}${smile(76)}
+<rect x="84" y="108" width="22" height="6" rx="3" fill="#c9a227"/><path d="M95 108c-7-3-6-12 0-18c0 6 5 7 4 12c3-2 3-5 3-7c4 5 2 13-7 13z" fill="#ffb14a"/>`},
+{id:'eagle',name:'Eagle',bg:'#2459ff',svg:`
+<path d="M8 104c14-30 32-40 52-40s38 10 52 40c-16-8-32-10-52-10s-36 2-52 10z" fill="#7a4a24"/>
+<path d="M16 100l8-10M26 96l6-10M94 96l-6-10M104 100l-8-10" stroke="#5a3519" stroke-width="3" stroke-linecap="round"/>
+<path d="M38 120c0-26 10-44 22-44s22 18 22 44z" fill="#9a6232"/><path d="M48 120c0-16 5-26 12-26s12 10 12 26z" fill="#b97b44"/>
+<circle cx="60" cy="54" r="21" fill="#f3efe4"/>
+<path d="M45 46l10 3M75 46l-10 3" stroke="${NAVY}" stroke-width="2.6" stroke-linecap="round"/><circle cx="51" cy="54" r="3.6" fill="${NAVY}"/><circle cx="69" cy="54" r="3.6" fill="${NAVY}"/><circle cx="52" cy="53" r="1.2" fill="#fff"/><circle cx="70" cy="53" r="1.2" fill="#fff"/>
+<path d="M52 60h16l-3 10c-2 5-8 5-10 0z" fill="#ffb14a"/><path d="M56 70q4 4 8 0" fill="none" stroke="#e57a1e" stroke-width="2"/>`},
+{id:'cat',name:'Cat',bg:'#5b7fd6',svg:`
+<path d="M26 120c2-20 16-30 34-30s32 10 34 30z" fill="#f2a65a"/>
+<path d="M32 60l-3-32 23 15zM88 60l3-32-23 15z" fill="#f2a65a"/><path d="M35 52l-1-15 10 8zM85 52l1-15-10 8z" fill="#ffc2c9"/>
+<ellipse cx="60" cy="66" rx="30" ry="26" fill="#f6b46e"/>
+<path d="M52 42l2 9M60 40v10M68 42l-2 9" stroke="#d9833a" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="60" cy="77" rx="12" ry="8" fill="#fff1e0"/>
+<ellipse cx="48" cy="62" rx="5.5" ry="6.5" fill="#3aa06b"/><ellipse cx="72" cy="62" rx="5.5" ry="6.5" fill="#3aa06b"/><ellipse cx="48" cy="62" rx="1.8" ry="5.4" fill="${NAVY}"/><ellipse cx="72" cy="62" rx="1.8" ry="5.4" fill="${NAVY}"/>
+<path d="M56 72h8l-4 4z" fill="#e2687a"/><path d="M60 76v3M54 80q3 3 6-1q3 4 6 1" fill="none" stroke="${NAVY}" stroke-width="2" stroke-linecap="round"/>
+<path d="M28 72h16M29 80l16-3M92 72H76M91 80l-16-3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`},
+{id:'dolphin',name:'Dolphin',bg:'#13306e',svg:`
+<path d="M0 100q15-10 30 0t30 0t30 0t30 0v20H0z" fill="#2459ff"/><path d="M0 108q15-8 30 0t30 0t30 0t30 0v12H0z" fill="#8cc8ff"/>
+<path d="M50 44l6-16 12 14z" fill="#3f7ad6"/>
+<path d="M22 94C26 56 58 34 94 40c-4 4-5 8-4 12c-24-6-46 6-58 42z" fill="#5b9bf0"/>
+<path d="M34 90c8-24 28-36 52-36c-20 4-36 16-44 38z" fill="#cfe2ff"/>
+<path d="M92 40l16 4-14 6z" fill="#5b9bf0"/><path d="M22 94l-12 4 12 4 2 12 6-14z" fill="#3f7ad6"/>
+<circle cx="84" cy="45" r="3.2" fill="${NAVY}"/><circle cx="85" cy="44" r="1" fill="#fff"/><path d="M92 50q6 2 12-3" fill="none" stroke="${NAVY}" stroke-width="2" stroke-linecap="round"/>
+<circle cx="14" cy="84" r="3" fill="#cfe2ff"/><circle cx="104" cy="84" r="2.4" fill="#cfe2ff"/><circle cx="98" cy="76" r="1.8" fill="#cfe2ff"/>`},
+{id:'elephant',name:'Elephant',bg:'#8cc8ff',svg:`
+<path d="M28 120c2-18 14-26 32-26s30 8 32 26z" fill="#e63946"/><path d="M28 112h64" stroke="#f0d36a" stroke-width="4"/>
+<ellipse cx="30" cy="62" rx="22" ry="28" fill="#8a9bbf"/><ellipse cx="90" cy="62" rx="22" ry="28" fill="#8a9bbf"/>
+<ellipse cx="32" cy="62" rx="14" ry="19" fill="#f0b6c0"/><ellipse cx="88" cy="62" rx="14" ry="19" fill="#f0b6c0"/>
+<ellipse cx="60" cy="58" rx="26" ry="28" fill="#a3b2d3"/>
+<path d="M52 70v26c0 10 8 16 16 12l-2-6c-4 2-6-2-6-6V70z" fill="#a3b2d3"/><path d="M54 80h6M54 88h6" stroke="#8a9bbf" stroke-width="2" stroke-linecap="round"/>
+<path d="M46 80q-6 8-2 14M74 80q6 8 2 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<path d="M44 36q16-12 32 0l-4 6H48z" fill="#e63946"/><circle cx="60" cy="31" r="3" fill="#f0d36a"/>
+${eyes(58,11)}<circle cx="44" cy="68" r="4" fill="#ff8f9c" opacity=".45"/><circle cx="76" cy="68" r="4" fill="#ff8f9c" opacity=".45"/>`},
 ];
 const avSvg=id=>{const a=AV.find(x=>x.id===id)||AV[0];return `<svg viewBox="0 0 120 120" role="img" aria-label="${a.name}"><rect width="120" height="120" fill="${a.bg}"/>${a.svg}</svg>`};
 
 // ---------- home scene: moonlit Rome
 function sceneSvg(av,slice){
- const cols=Array.from({length:6},(_,i)=>`<rect x="${262+i*36}" y="196" width="16" height="118" fill="url(#col)"/><rect x="${258+i*36}" y="190" width="24" height="8" rx="2" fill="#dfe9ff"/><rect x="${258+i*36}" y="312" width="24" height="8" rx="2" fill="#c3d4f5"/>`).join('');
+ const cols=Array.from({length:6},(_,i)=>`<rect x="${254+i*33}" y="196" width="16" height="118" fill="url(#col)"/><rect x="${250+i*33}" y="190" width="24" height="8" rx="2" fill="#dfe9ff"/><rect x="${250+i*33}" y="312" width="24" height="8" rx="2" fill="#c3d4f5"/>`).join('');
  const arches=Array.from({length:9},(_,i)=>`<path d="M${i*70-10} 300v-74h70v74h-12v-34a23 23 0 0 0-46 0v34z" fill="#1d3f8f"/>`).join('');
  const arches2=Array.from({length:18},(_,i)=>`<path d="M${i*36-6} 226v-26h36v26h-6v-10a12 12 0 0 0-24 0v10z" fill="#1d3f8f"/>`).join('');
  const stars=[[40,40],[120,70],[200,30],[330,60],[420,24],[520,80],[560,40],[90,130],[470,120],[260,100]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.4:2.2}" fill="#fff" opacity="${i%2?.6:.9}"/>`).join('');
@@ -707,7 +757,7 @@ const LB={per:'day',cache:{},t:0,
 async function lbRender(){const k=LB.per;const {rows,online,err}=await LB.rows(k);
  const list=rows.filter(r=>r.pts>0||r.id===S.pid).sort((a,b)=>b.pts-a.pts).slice(0,10);
  if(!list.find(r=>r.id===S.pid)){const all=rows.sort((a,b)=>b.pts-a.pts);const i=all.findIndex(r=>r.id===S.pid);if(i>=0)list.push({...all[i],rank:i+1})}
- $('#lbTbl').innerHTML=`<thead><tr><th>No.</th><th>Character</th><th>Name</th><th style="text-align:right">Points</th></tr></thead><tbody>${list.map((r,i)=>{const n=r.rank||i+1;return `<tr class="${r.id===S.pid?'you':''} top${n}"><td class="no">${n}</td><td><i class="av">${avSvg(r.av)}</i></td><td>${esc(r.name)}${r.id===S.pid?' <span class="small muted">(you)</span>':''}</td><td class="pts">${r.pts}</td></tr>`}).join('')}</tbody>`;
+ $('#lbTbl').innerHTML=`<thead><tr><th>No.</th><th>Character</th><th>Name</th><th>Points</th></tr></thead><tbody>${list.map((r,i)=>{const n=r.rank||i+1;return `<tr class="${r.id===S.pid?'you':''} top${n}"><td class="no">${n}</td><td><i class="av">${avSvg(r.av)}</i></td><td>${esc(r.name)}${r.id===S.pid?' <span class="small muted">(you)</span>':''}</td><td class="pts">${r.pts}</td></tr>`}).join('')}</tbody>`;
  $('#lbNote').textContent=online?'Points are XP earned in games, flashcards and exercises. Updates every few seconds.':err?'Could not reach the online leaderboard. Showing your own points.':'The shared online leaderboard is being set up. For now it shows your own points.'}
 
 // ---------- HOME
@@ -804,7 +854,7 @@ function playMC(rev){
  q()}
 
 function playMatch(){
- const pool=gPool(),N=G.n===20?8:6;const items=[];const seenEn=new Set(),seenLa=new Set();for(const v of shuffle(pool)){if(seenEn.has(v.en)||seenLa.has(v.hw))continue;seenEn.add(v.en);seenLa.add(v.hw);items.push(v);if(items.length===N)break}
+ const pool=gPool(),N=G.n>=30?10:G.n===20?8:6;const items=[];const seenEn=new Set(),seenLa=new Set();for(const v of shuffle(pool)){if(seenEn.has(v.en)||seenLa.has(v.hw))continue;seenEn.add(v.en);seenLa.add(v.hw);items.push(v);if(items.length===N)break}
  const L=shuffle(items),E=shuffle(items);let sel=null,miss=0,done=0;const t0=Date.now();const a=$('#arena');const missed=new Set();
  a.innerHTML=hud(null,0,0,0).replace('<span class="sc" id="gSc">0</span> pts','<span class="sc" id="gSc">0:00</span>')+`<p class="muted">Tap a Latin word, then its English meaning.</p><div class="match"><div>${L.map(v=>`<button type="button" class="mt la" data-id="${v.id}" data-s="l">${esc(v.hw)}</button>`).join('')}</div><div>${E.map(v=>`<button type="button" class="mt" data-id="${v.id}" data-s="e">${esc(v.en)}</button>`).join('')}</div></div>`;
  bindQuit();
@@ -857,21 +907,23 @@ function accepts(d,st){const a=new Set([norm(d,st)]);
  if(d.includes(' / ')){const p=d.split(' / ');if(!/^(nostrum|vestrum)/.test(d))p.forEach(x=>a.add(norm(x,st)));a.add(norm(p.slice().reverse().join(' '),st))}
  if(/\//.test(d)&&!d.includes(' / ')){d.split('/').forEach(x=>a.add(norm(x,st)))}
  const pm=d.match(/^(.*?)\s*\((.*?)\)$/);if(pm){a.add(norm(pm[1],st));a.add(norm(pm[2],st));a.add(norm(pm[2]+' '+pm[1],st))}
+ const m2=d.match(/^(\S+?)(us|ī), -(?:a|ae), -(?:um|a)$/);if(m2){(m2[2]==='us'?['us','a','um']:['ī','ae','a']).forEach(x=>a.add(norm(m2[1]+x,st)))}
+ if(/^[A-Z]/.test(d)&&/ loved| be | been /.test(d)){for(const x of [...a]){[x,x.replace(/\bshall\b/g,'will'),x.replace(/\bwill\b/g,'shall')].forEach(y=>{a.add(y);a.add(y.replace(/^he she it /,'he ')),a.add(y.replace(/^he she it /,'she '));a.add(y.replace(/^he she it /,'it '));a.add(y.replace(/^you (pl|sing) /,'you '))})}}
  return a}
 const isOk=(v,d,st)=>accepts(d,st).has(norm(v,st));
 const PT={ch:'all',g:'all',id:null,mode:'gap',lvl:.55,strict:false,mask:[]};
 function ptList(){return D.tables.filter(t=>(PT.ch==='all'||t.ch===+PT.ch)&&(PT.g==='all'||t.g===PT.g))}
-function ptFill(){const L=ptList();$('#ptSel').innerHTML=L.map(t=>`<option value="${t.id}">${esc(t.t)}${S.tabs[t.id]!=null?' · best '+S.tabs[t.id]+'%':''}</option>`).join('');if(!L.find(t=>t.id===PT.id))PT.id=L[0]?.id;$('#ptSel').value=PT.id||'';ptRender()}
+function ptFill(){const L=ptList();const op=t=>`<option value="${t.id}">${esc(t.t)}${S.tabs[t.id]!=null?' · best '+S.tabs[t.id]+'%':''}</option>`;$('#ptSel').innerHTML=[1,2,3,4,5].map(c=>{const g=L.filter(t=>t.b&&t.ch===c);return g.length?`<optgroup label="Chapter ${RN[c]}: tables in the book">${g.map(op).join('')}</optgroup>`:''}).join('')+(L.some(t=>!t.b)?`<optgroup label="Extra practice">${L.filter(t=>!t.b).map(op).join('')}</optgroup>`:'');if(!L.find(t=>t.id===PT.id))PT.id=L[0]?.id;$('#ptSel').value=PT.id||'';ptRender()}
 function ptRender(){const t=D.tables.find(x=>x.id===PT.id);$('#ptRes').innerHTML='';if(!t){$('#ptTbl').innerHTML='';$('#ptTitle').textContent='No tables match';return}
  $('#ptTitle').textContent=t.t;$('#ptSrc').textContent=`Chapter ${RN[t.ch]} · ${t.g} · ${t.s}`;$('#ptNote').textContent=t.n||'';
- const R_=t.rows.length,C=t.cols.length,n=R_*C,EN=!!t.en,W=C*(EN?2:1);const dash=i=>/^[–-]$/.test(t.c[i/C|0][i%C]);
+ const R_=t.rows.length,C=t.cols.length,n=R_*C,EN=!!t.en;const enC=t.cols.map((_,ci)=>EN&&t.en.some(r=>r[ci]!=null)),W=C+enC.filter(Boolean).length;const ex=ci=>t.cols[ci]==='English'?' enx':'';const dash=i=>/^[–-]$/.test(t.c[i/C|0][i%C]);
  let mask=Array(n).fill(PT.mode==='full');
  if(PT.mode==='gap'){const ok=[...Array(n).keys()].filter(i=>!dash(i));const k=Math.max(1,Math.round(ok.length*PT.lvl));shuffle(ok).slice(0,k).forEach(i=>mask[i]=true)}
  mask=mask.map((m,i)=>m&&!dash(i));PT.mask=mask;
  const sgpl=t.cols.join()==='Singular,Plural';const sp=ci=>sgpl&&ci===1?' split':'';
- const head=t.cols.map((c,ci)=>`<th class="${sp(ci)}">${esc(c)}</th>`+(EN?`<th class="en">English</th>`:'')).join('');
+ const head=t.cols.map((c,ci)=>`<th class="${sp(ci)}">${esc(c)}</th>`+(enC[ci]?`<th class="en">English</th>`:'')).join('');
  $('#ptTbl').innerHTML=`<thead><tr><th></th>${head}</tr></thead><tbody>${t.rows.map((r,ri)=>{const num=/\bsg$/.test(r)?'Singular':/\bpl$/.test(r)?'Plural':'';const prev=ri?(/\bsg$/.test(t.rows[ri-1])?'Singular':/\bpl$/.test(t.rows[ri-1])?'Plural':''):'';const grp=num&&num!==prev?`<tr class="grp${ri?' gap':''}"><th colspan="${W+1}">${num}</th></tr>`:'';
-  return grp+`<tr><th scope="row">${esc(r)}</th>${t.c[ri].map((v,ci)=>{const i=ri*C+ci;const la=mask[i]?`<td class="la${sp(ci)}"><input type="text" data-i="${i}" aria-label="${esc(r+' '+t.cols[ci])}" autocomplete="off" autocapitalize="off" spellcheck="false"></td>`:`<td class="la${sp(ci)}${dash(i)?' dash':''}">${esc(v)}</td>`;return la+(EN?`<td class="en">${esc(t.en[ri][ci])}</td>`:'')}).join('')}</tr>`}).join('')}</tbody>`;
+  return grp+`<tr><th scope="row">${esc(r)}</th>${t.c[ri].map((v,ci)=>{const i=ri*C+ci;const la=mask[i]?`<td class="la${sp(ci)}${ex(ci)}"><input type="text" data-i="${i}" aria-label="${esc(r+' '+t.cols[ci])}" autocomplete="off" autocapitalize="off" spellcheck="false"></td>`:`<td class="la${sp(ci)}${ex(ci)}${dash(i)?' dash':''}">${esc(v)}</td>`;return la+(enC[ci]?`<td class="en">${esc(t.en[ri][ci]||'')}</td>`:'')}).join('')}</tr>`}).join('')}</tbody>`;
  $('#ptTbl').classList.toggle('sgpl',sgpl);$('#ptTbl').classList.toggle('hasen',EN);
  const hasIn=mask.some(Boolean);$('#ptCheck').hidden=!hasIn;$('#ptShow').hidden=!hasIn;$('#ptNew').hidden=PT.mode!=='gap';$('#ptLvlBox').hidden=PT.mode!=='gap'}
 function ptCheck(show){const t=D.tables.find(x=>x.id===PT.id);if(!t)return;const C=t.cols.length;let ok=0,tot=0;
@@ -881,7 +933,7 @@ function ptCheck(show){const t=D.tables.find(x=>x.id===PT.id);if(!t)return;const
  $('#ptRes').innerHTML=`<div class="result"><b>${ok} / ${tot}</b><span>${pct===100?'Perfect. Optimē!':pct>=70?'Nearly there: look at the red cells.':'Keep going: study the corrections, then try "New gaps".'}</span></div>`}
 // spotter
 const SP={ch:'all'};
-function spotQ(){const L=D.tables.filter(t=>SP.ch==='all'||t.ch===+SP.ch);for(let tries=0;tries<50;tries++){const t=L[Math.random()*L.length|0];const C=t.cols.length;const cells=[];t.c.forEach((r,ri)=>r.forEach((v,ci)=>{if(!/^[–-]$/.test(v))cells.push({v,lab:t.rows[ri]+(t.cols.length>1?' · '+t.cols[ci]:'')})}));const c=cells[Math.random()*cells.length|0];
+function spotQ(){const L=D.tables.filter(t=>SP.ch==='all'||t.ch===+SP.ch);for(let tries=0;tries<50;tries++){const t=L[Math.random()*L.length|0];const C=t.cols.length;const cells=[];t.c.forEach((r,ri)=>r.forEach((v,ci)=>{if(!/^[–-]$/.test(v)&&t.cols[ci]!=='English')cells.push({v,lab:t.rows[ri]+(t.cols.length>1?' · '+t.cols[ci]:'')})}));const c=cells[Math.random()*cells.length|0];
  const same=new Set(cells.filter(x=>norm(x.v)===norm(c.v)).map(x=>x.lab));const others=[...new Set(cells.filter(x=>!same.has(x.lab)&&norm(x.v)!==norm(c.v)).map(x=>x.lab))];if(others.length<3)continue;
  return {t,form:c.v,ans:c.lab,opts:shuffle([c.lab,...shuffle(others).slice(0,3)]),also:[...same].filter(x=>x!==c.lab)}}}
 function spotGo(){const qs=Array.from({length:10},spotQ).filter(Boolean);let i=0,right=0;const a=$('#spArena');
