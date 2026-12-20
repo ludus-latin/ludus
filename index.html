@@ -773,14 +773,14 @@ R.home=()=>{
  $('#tiles').innerHTML=MODS.map(([k,t,d])=>`<a class="tile" href="#${k}">${IC[k]}<h3>${t}</h3><p>${d}</p></a>`).join('');
  $('#chapProg').innerHTML=[1,2,3,4,5].map(c=>{const vs=D.vocab.filter(v=>v.ch===c);const k=vs.filter(v=>S.known[v.id]===1).length;return `<div><b>${RN[c]}</b><span class="bar"><i style="width:${vs.length?k/vs.length*100:0}%"></i></span><span class="small muted">${k}/${vs.length}</span></div>`}).join('');
  const bl=GAMES.map(g=>[g.name,S.best[g.id]]).filter(x=>x[1]!=null);
- $('#bests').innerHTML=bl.length?`<table class="tbl">${bl.map(([n,b])=>`<tr><td>${esc(n)}</td><td style="text-align:right;font-weight:700">${b}</td></tr>`).join('')}</table>`:`<p class="muted">No games played yet. Try the <a href="#games">speed quiz</a>: five seconds a word.</p>`;
+ $('#bests').innerHTML=bl.length?`<table class="tbl">${bl.map(([n,b])=>`<tr><td>${esc(n)}</td><td style="text-align:right;font-weight:700">${b}</td></tr>`).join('')}</table>`:`<p class="muted">No games played yet. Try the <a href="#games">speed quiz</a>: eight seconds a word.</p>`;
 };
 
 // ---------- FLASHCARDS
 const FC={ch:1,set:'list',dir:'la',only:'all',deck:[],i:0};
 const fcMatch=v=>FC.only==='all'||(FC.only==='learn'&&S.known[v.id]!==1)||(FC.only==='star'&&starred(v.id));
 function fcBuild(keep){FC.deck=D.vocab.filter(v=>(FC.only==='star'||(v.ch===+FC.ch&&v.set===FC.set))&&fcMatch(v));if(!keep)FC.i=0;FC.i=Math.min(FC.i,Math.max(0,FC.deck.length-1));fcShow();fcList()}
-const fcSide=(v,side)=>side==='la'?`<div><div class="big la">${esc(v.la)} ${spk(v.la,'la')}</div>${v.pos?`<span class="pos">${esc(v.pos)}</span>`:''}</div>`:`<div><div class="big">${esc(v.en)} ${spk(v.en,'en')}</div>${v.note?`<div class="note">${esc(v.note)}</div>`:''}</div>`;
+const fcSide=(v,side)=>side==='la'?`<div><div class="big la">${esc(v.la)} ${spk(v.la,'la')}</div>${v.gi||v.pos?`<span class="pos">${esc(v.gi||v.pos)}</span>`:''}</div>`:`<div><div class="big">${esc(v.en)} ${spk(v.en,'en')}</div>${v.note?`<div class="note">${esc(v.note)}</div>`:''}</div>`;
 function fcShow(){
  const c=$('#fcCard');const wasOn=c.classList.contains('on');c.classList.remove('on');const v=FC.deck[FC.i];
  const all=D.vocab.filter(x=>x.ch===+FC.ch&&x.set===FC.set);const k=all.filter(x=>S.known[x.id]===1).length,l=all.filter(x=>S.known[x.id]===0).length;
@@ -809,8 +809,8 @@ R.cards=()=>{if(!fcInit){fcInit=true;seg($('#fcCh'),chVals(false),FC.ch,v=>{FC.c
 
 // ---------- GAMES
 const GAMES=[
- {id:'speed',name:'Speed quiz',ic:'games',d:'Latin word, four English answers. Five seconds each: answer faster for more points.',tag:'5 s per word'},
- {id:'rev',name:'Reverse quiz',ic:'rev',d:'English meaning, four Latin answers. Six seconds each.',tag:'6 s per word'},
+ {id:'speed',name:'Speed quiz',ic:'games',d:'Latin word, four English answers. Eight seconds each: answer faster for more points.',tag:'8 s per word'},
+ {id:'rev',name:'Reverse quiz',ic:'rev',d:'English meaning, four Latin answers. Nine seconds each.',tag:'9 s per word'},
  {id:'match',name:'Match-up',ic:'match',d:'Pair each Latin word with its meaning as quickly as you can.',tag:'Against the clock'},
  {id:'spell',name:'Spell it',ic:'spell',d:'See the English, type the Latin headword. Macrons optional; hints cost points.',tag:'Typing'},
  {id:'tf',name:'True or false blitz',ic:'tf',d:'Is the pairing right? As many as you can in 60 seconds.',tag:'60 s round'},
@@ -838,10 +838,10 @@ function hud(i,n,score,streak){return `<div class="hud"><button class="btn ghost
 function bindQuit(){$('#gQuit').onclick=()=>{stopGame();R.games()}}
 
 function playMC(rev){
- const pool=gPool(),qs=shuffle(pool).slice(0,G.n),T=rev?6000:5000;let i=0,score=0,streak=0,right=0,missed=[];const a=$('#arena');
+ const pool=gPool(),qs=shuffle(pool).slice(0,G.n),T=rev?9000:8000;let i=0,score=0,streak=0,right=0,missed=[];const a=$('#arena');
  function q(){stopGame();if(i>=qs.length)return endGame(score,right,qs.length,missed);const it=qs[i];const opts=shuffle([it,...distract(it,pool,3,rev?'la':'en')]);
   a.innerHTML=hud(i+1,qs.length,score,streak)+`<div class="row" style="gap:14px;margin-bottom:12px"><div class="clock" id="gClock">${T/1000}</div><div class="timer" style="flex:1;margin:0"><i id="gBar" style="width:100%"></i></div></div>
-  <div class="prompt"><div class="pstar">${starBtn(it.id)}</div><div class="big ${rev?'':'la'}">${esc(rev?it.en:it.la)} ${spk(rev?it.en:it.la,rev?'en':'la')}</div><small>${esc(it.pos||'')} · Chapter ${RN[it.ch]}</small></div>
+  <div class="prompt"><div class="pstar">${starBtn(it.id)}</div><div class="big ${rev?'':'la'}">${esc(rev?it.en:it.la)} ${spk(rev?it.en:it.la,rev?'en':'la')}</div><small>${esc(it.gi||it.pos||'')} · Chapter ${RN[it.ch]}</small></div>
   <div class="opts">${opts.map((o,k)=>`<button type="button" class="opt ${rev?'la':''}" data-k="${k}"><kbd>${k+1}</kbd><span>${esc(rev?o.la:o.en)}</span></button>`).join('')}</div>`;
   bindQuit();autoSay(rev?it.en:it.la,rev?'en':'la');const t0=performance.now();let done=false,rem=T;
   const tick=now=>{rem=Math.max(0,T-(now-t0));$('#gBar').style.width=rem/T*100+'%';const s=Math.ceil(rem/1000);const c=$('#gClock');c.textContent=s;c.classList.toggle('low',rem<2000);$('#gBar').parentNode.classList.toggle('low',rem<2000);if(rem<=0)return pickA(-1);gRaf=requestAnimationFrame(tick)};gRaf=requestAnimationFrame(tick);
@@ -869,7 +869,7 @@ function playSpell(){
  const pool=gPool().filter(v=>/^[a-zA-Zāēīōūȳ\-]+$/.test(v.hw));const qs=shuffle(pool).slice(0,G.n);let i=0,score=0,right=0,missed=[];const a=$('#arena');
  const nm=s=>strip(s).toLowerCase().replace(/[^a-z]/g,'');
  function q(){if(i>=qs.length)return endGame(score,right,qs.length,missed);const it=qs[i];let hints=0,done=false;
-  a.innerHTML=hud(i+1,qs.length,score,0)+`<div class="prompt"><div class="pstar">${starBtn(it.id)}</div><div class="big">${esc(it.en)} ${spk(it.en,'en')}</div><small>${esc(it.pos)} · Chapter ${RN[it.ch]} · ${it.hw.length} letters</small></div>
+  a.innerHTML=hud(i+1,qs.length,score,0)+`<div class="prompt"><div class="pstar">${starBtn(it.id)}</div><div class="big">${esc(it.en)} ${spk(it.en,'en')}</div><small>${esc(it.gi||it.pos)} · Chapter ${RN[it.ch]} · ${it.hw.length} letters</small></div>
   <div class="spell panel"><label class="lb" for="spIn">Latin headword (first form)</label><input type="text" id="spIn" class="la" autocomplete="off" autocapitalize="off" spellcheck="false">
   <div class="row" style="margin-top:12px"><button class="btn" id="spOk" type="button">Check</button><button class="btn ghost" id="spHint" type="button">Hint (−25)</button><button class="btn ghost" id="spSkip" type="button">I don't know</button></div><div id="spFb"></div></div>`;
   bindQuit();autoSay(it.en,'en');const inp=$('#spIn');inp.focus();
