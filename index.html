@@ -7,6 +7,26 @@
 <meta name="claude:search" content="A Latin revision website for chapters I to V of a Book II Latin course. Learners pick a title, name and cartoon Roman avatar, then study flashcards by chapter, play timed vocabulary games, drill noun and verb paradigm tables, and translate sentences and short stories from Latin into English with grammar tips. Navy, blue and white design with a moonlit Roman skyline; like a Quizlet or Duolingo-style study site for classical Latin.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Alegreya:ital,wght@0,500;0,700;1,500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+// Light/dark follows the sun in London (51.507 N, 0.128 W) unless the player picks one.
+window.SUN=(function(){const rad=Math.PI/180,dayMs=864e5,J1970=2440588,J2000=2451545,e=rad*23.4397,LAT=51.5074,LNG=-0.1278;
+ const toDays=d=>d.valueOf()/dayMs-0.5+J1970-J2000,fromJ=j=>new Date((j+0.5-J1970)*dayMs);
+ function times(date){const lw=rad*-LNG,phi=rad*LAT,d=toDays(date),n=Math.round(d-0.0009-lw/(2*Math.PI)),ds=0.0009+lw/(2*Math.PI)+n;
+  const M=rad*(357.5291+0.98560028*ds),C=rad*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)),L=M+C+rad*102.9372+Math.PI;
+  const dec=Math.asin(Math.sin(e)*Math.sin(L)),noon=J2000+ds+0.0053*Math.sin(M)-0.0069*Math.sin(2*L);
+  const w=Math.acos((Math.sin(-0.833*rad)-Math.sin(phi)*Math.sin(dec))/(Math.cos(phi)*Math.cos(dec)));
+  const set=J2000+0.0009+(w+lw)/(2*Math.PI)+n+0.0053*Math.sin(M)-0.0069*Math.sin(2*L);
+  return{rise:fromJ(noon-(set-noon)),set:fromJ(set)}}
+ const pref=()=>{try{return localStorage.getItem('ludus-theme')||'auto'}catch(x){return'auto'}};
+ function state(now=new Date()){const t=times(now);return{...t,day:now>=t.rise&&now<t.set}}
+ function apply(){const p=pref(),st=state(),mode=p==='auto'?(st.day?'light':'dark'):p;document.documentElement.dataset.theme=mode;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=mode==='dark'?'#06112b':'#0b1f4b';
+  if(window.onThemeApplied)window.onThemeApplied(p,mode,st)}
+ const fmt=d=>d.toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit'});
+ apply();setInterval(apply,60000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')apply()});
+ return{times,state,apply,pref,fmt,set(p){try{localStorage.setItem('ludus-theme',p)}catch(x){}apply()}}})();
+</script>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#06112b);--ink:light-dark(#0b1b3f,#e8efff);--mute:light-dark(#4a5a7f,#a9b8da);
@@ -260,6 +280,7 @@ details.list>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex
 .me.snd{padding:4px;width:44px;justify-content:center;margin-left:0}.me.snd svg{width:22px;height:22px}
 .pop2{position:fixed;z-index:40;top:72px;right:max(16px,4vw);width:min(380px,calc(100vw - 32px));background:var(--card);color:var(--ink);border-radius:20px;box-shadow:0 20px 50px -10px rgba(6,17,43,.5);padding:20px}
 .pop2 .lb{margin-top:12px}
+.ttsmsg{position:fixed;z-index:60;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(520px,calc(100vw - 32px));background:var(--navy);color:#fff;border-radius:14px;padding:12px 18px;box-shadow:0 12px 30px -10px rgba(6,17,43,.6);font-size:15px}
 .lbcard{background:var(--card);color:var(--ink);border-radius:24px;overflow:hidden;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
 .lbart{height:190px}.lbart .scene{height:100%;border-radius:0}
 .lbin{padding:16px 18px 18px}.hero .lbcard p{color:var(--mute)}
@@ -304,6 +325,7 @@ footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;justify
   <nav aria-label="Sections">
    <a href="#home">Home</a><a href="#cards">Flashcards</a><a href="#games">Games</a><a href="#grammar">Grammar</a><a href="#sentences">Sentences</a><a href="#stories">Stories</a>
   </nav>
+  <button class="me snd" id="thBtn" type="button" aria-label="Light or dark mode" aria-expanded="false"></button>
   <button class="me snd" id="sndBtn" type="button" aria-label="Sound settings" aria-expanded="false"></button>
   <button class="me" id="me" type="button" aria-label="Edit profile"><i class="av" id="meAv"></i><span id="meName">Profile</span></button>
  </div>
@@ -445,6 +467,12 @@ footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;justify
 
 <footer><div class="wrap"><span>Lūdus · Book II, chapters I–V</span><span>Progress is saved in this browser only.</span></div></footer>
 
+<div id="thPop" class="pop2" hidden role="dialog" aria-label="Light or dark mode">
+ <h3>Light or dark</h3>
+ <div class="seg" id="thSeg"><button data-v="auto">Follow the sun</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
+ <p class="small muted" id="thNote" style="margin:12px 0 0"></p>
+ <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn ghost" id="thClose" type="button">Close</button></div>
+</div>
 <div id="sndPop" class="pop2" hidden role="dialog" aria-label="Sound settings">
  <h3>Read aloud</h3>
  <span class="lb">Sound</span><div class="seg" id="sOn"><button data-v="1">On</button><button data-v="0">Off</button></div>
@@ -647,14 +675,39 @@ const strip=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 
 let D;
 // ---------- text to speech
-const TTS={voices:[],ok:'speechSynthesis' in window};
-const loadVoices=()=>{try{TTS.voices=speechSynthesis.getVoices()}catch(e){}};
-if(TTS.ok){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
-const voiceFor=lang=>{const v=TTS.voices;return lang==='la'?(v.find(x=>/^it/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||v.find(x=>/^en-GB/i.test(x.lang))):(v.find(x=>/^en-GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang)))};
-function say(text,lang,force){if(!TTS.ok||(!S.snd.on&&!force)||!text)return;try{speechSynthesis.cancel();
- const parts=lang==='la'?String(text).replace(/\(.*?\)/g,'').split(/\s*\+\s*acc\.|\s*\+\s*abl\./).join(' '):String(text);
- const u=new SpeechSynthesisUtterance(lang==='la'?strip(parts).replace(/\b(noun|verb|adj|adv|prep|conj|m|f|n|c|pl)\./g,''):parts);
- const v=voiceFor(lang);if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==='la'?'it-IT':'en-GB';u.rate=S.snd.rate||.9;speechSynthesis.speak(u)}catch(e){}}
+const TTS={voices:[],ok:'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window,cur:null,seq:0,warned:0};
+const loadVoices=()=>{try{TTS.voices=speechSynthesis.getVoices()||[]}catch(e){TTS.voices=[]}return TTS.voices};
+if(TTS.ok){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){speechSynthesis.onvoiceschanged=loadVoices}}
+// best voices first: on-device voices before online ones (online Google voices often fail silently on Windows)
+function voiceList(lang){const v=TTS.voices.length?TTS.voices:loadVoices();const pick=re=>v.filter(x=>re.test(x.lang.replace('_','-')));
+ const groups=lang==='la'?[pick(/^it/i),pick(/^es/i),pick(/^en-GB/i),pick(/^en/i)]:[pick(/^en-GB/i),pick(/^en/i)];
+ const out=[];groups.forEach(g=>{g.filter(x=>x.localService).forEach(x=>out.push(x));g.filter(x=>!x.localService).forEach(x=>out.push(x))});
+ return [...new Set(out)].slice(0,4)}
+const voiceFor=lang=>voiceList(lang)[0];
+function sayText(text,lang){const parts=lang==='la'?String(text).replace(/\(.*?\)/g,'').split(/\s*\+\s*acc\.|\s*\+\s*abl\./).join(' '):String(text);
+ return lang==='la'?strip(parts).replace(/\b(noun|verb|adj|adv|prep|conj|m|f|n|c|pl)\./g,'').replace(/\s+/g,' ').trim():parts}
+function ttsFail(why){if(TTS.warned++>2)return;const n=$('#sNote');if(n)n.textContent=why;
+ let t=$('#ttsMsg');if(!t){t=document.createElement('div');t.id='ttsMsg';t.setAttribute('role','status');t.className='ttsmsg';document.body.appendChild(t)}
+ t.textContent=why;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6000)}
+function say(text,lang,force){if(!TTS.ok){if(force)ttsFail('Your browser cannot read aloud. Try Chrome, Edge or Safari.');return}
+ if((!S.snd.on&&!force)||!text)return;
+ const txt=sayText(text,lang);if(!txt)return;const id=++TTS.seq;const cands=voiceList(lang);
+ const go=(i)=>{if(id!==TTS.seq)return;
+  const u=new SpeechSynthesisUtterance(txt);const v=cands[i];
+  if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==='la'?'it-IT':'en-GB';
+  u.rate=+S.snd.rate||.9;u.volume=1;let started=false;
+  u.onstart=()=>{started=true;TTS.warned=0};
+  u.onerror=e=>{if(id!==TTS.seq||e.error==='interrupted'||e.error==='canceled')return;
+   if(i+1<Math.max(cands.length,1)){go(i+1)}else if(force)ttsFail('Sound could not play ('+(e.error||'error')+'). Check your device volume, or try another browser.')};
+  TTS.cur=u; // keep a reference so the browser does not drop it
+  try{speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){if(force)ttsFail('Sound could not play on this browser.');return}
+  // watchdog: some browsers accept speak() but never start; try the next voice
+  setTimeout(()=>{if(id!==TTS.seq||started)return;if(speechSynthesis.speaking&&!speechSynthesis.paused)return;
+   try{speechSynthesis.cancel()}catch(e){}
+   if(i+1<cands.length)setTimeout(()=>go(i+1),60);else if(force)ttsFail(TTS.voices.length?'Sound did not start. Check your device volume, then tap again.':'No voices found on this device. Try Chrome or Edge, or add a voice in your system settings.')},2500)};
+ let busy=false;try{busy=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}
+ if(busy){try{speechSynthesis.cancel()}catch(e){}setTimeout(()=>go(0),80)} // Chrome drops speech sent straight after cancel()
+ else go(0)}
 const wants=lang=>S.snd.on&&S.snd.auto&&(S.snd.what==='both'||S.snd.what===lang);
 const autoSay=(t,lang)=>{if(wants(lang))say(t,lang)};
 const spk=(t,lang,cls='')=>`<button type="button" class="spk ${cls}" data-say="${esc(t)}" data-lang="${lang}" aria-label="Read aloud">${IC.spk}</button>`;
@@ -728,10 +781,21 @@ function sndOpen(){const p=$('#sndPop');const open=p.hidden;p.hidden=!open;$('#s
  if(!open)return;segSet($('#sOn'),S.snd.on?'1':'0',v=>{S.snd.on=v==='1';save();sndIcon()});
  segSet($('#sWhat'),S.snd.auto?S.snd.what:'none',v=>{if(v==='none')S.snd.auto=false;else{S.snd.auto=true;S.snd.what=v;S.snd.on=true;segSet($('#sOn'),'1',()=>{})}save();sndIcon();sndOpen();sndOpen()});
  segSet($('#sRate'),String(S.snd.rate),v=>{S.snd.rate=+v;save()});
- if(!TTS.ok)$('#sNote').textContent='Your browser does not support reading aloud.';}
+ $('#thPop').hidden=true;const vl=voiceFor('la'),ve=voiceFor('en');$('#sNote').textContent=!TTS.ok?'Your browser does not support reading aloud.':(vl?`Latin is read with ${vl.name} (${vl.lang}), English with ${ve?ve.name:'your default voice'}. Tap any speaker icon to hear a word, even with sound off.`:'No voices found yet on this device. Tap Test; if you hear nothing, try Chrome or Edge.');}
 $('#sndBtn').onclick=sndOpen;$('#sClose').onclick=()=>{$('#sndPop').hidden=true;$('#sndBtn').setAttribute('aria-expanded','false')};
 $('#sTest').onclick=()=>say('salvē, amīce!','la',true);
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#sClose').click()});
+
+// ---------- light / dark (follows sunrise and sunset in London)
+const IC_SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>';
+const IC_MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>';
+function thNote(p,mode,st){const n=$('#thNote');if(!n)return;
+ n.textContent=`London today: sunrise ${SUN.fmt(st.rise)}, sunset ${SUN.fmt(st.set)}. `+(p==='auto'?`It is ${st.day?'daytime, so the site is light':'night-time, so the site is dark'}; it changes by itself at sunrise and sunset.`:`You chose ${mode}. Pick "Follow the sun" to switch with the day again.`)}
+window.onThemeApplied=(p,mode,st)=>{const b=$('#thBtn');if(b){b.innerHTML=mode==='dark'?IC_MOON:IC_SUN;b.setAttribute('aria-label',`${mode==='dark'?'Dark':'Light'} mode${p==='auto'?' (follows the sun in London)':''}: change`)}thNote(p,mode,st)};
+SUN.apply();
+$('#thBtn').onclick=()=>{const p=$('#thPop'),open=p.hidden;$('#sndPop').hidden=true;p.hidden=!open;$('#thBtn').setAttribute('aria-expanded',open);if(open){segSet($('#thSeg'),SUN.pref(),v=>SUN.set(v));SUN.apply()}};
+$('#thClose').onclick=()=>{$('#thPop').hidden=true;$('#thBtn').setAttribute('aria-expanded','false')};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#thClose').click()});
 
 // ---------- leaderboard (shared online via Supabase when configured)
 const LB_CFG={url:'https://qanilhfdvcjtsdozssjv.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFhbmlsaGZkdmNqdHNkb3pzc2p2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3OTMxOTUsImV4cCI6MjExMzM2OTE5NX0.w6bAntVE7KAfETb47jDDFX48DLewsc92IFEQoeDn2UY'};
