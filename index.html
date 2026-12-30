@@ -389,7 +389,7 @@ footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;justify
     <div class="ctrl" style="margin:0">
      <div><span class="lb">Chapters</span><div class="seg" id="gCh"></div></div>
      <div><span class="lb">Words from</span><div class="seg" id="gSet"><button data-v="both">Both sets</button><button data-v="list">Vocab list</button><button data-v="ex">Exercise words</button><button data-v="star">Starred only</button></div></div>
-     <div><span class="lb">Length</span><div class="seg" id="gLen"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button></div></div>
+     <div><span class="lb">Length</span><div class="seg" id="gLen"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="50">50</button></div></div>
      <button class="btn" id="gStart" type="button">Start game</button>
     </div>
    </div>
@@ -401,7 +401,7 @@ footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;justify
 <!-- GRAMMAR -->
 <section class="view" id="v-grammar" hidden>
  <div class="vhead"><div class="wrap"><div><h1>Grammar</h1><p>Fill the gaps or write out whole paradigms, spot forms, and review every grammar note from chapters I to V.</p></div>
-  <div class="tabs" id="grTabs"><button data-v="tables">Paradigm tables</button><button data-v="spot">Form spotter</button><button data-v="rules">Grammar notes</button></div></div></div>
+  <div class="tabs" id="grTabs"><button data-v="tables">Paradigm tables</button><button data-v="speed">Speed quiz</button><button data-v="spot">Form spotter</button><button data-v="rules">Grammar notes</button></div></div></div>
  <div class="band"><div class="wrap">
   <div id="gr-tables">
    <div class="ctrl">
@@ -427,6 +427,19 @@ footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;justify
     </div>
     <div id="ptRes"></div>
    </div>
+  </div>
+  <div id="gr-speed" hidden>
+   <div id="gsPick" class="panel">
+    <h3>Grammar speed quiz</h3>
+    <p class="muted">Forms from the paradigm tables, against the clock: eight seconds a question, and faster answers win more points. Either name the form you see (case, number, person, tense) or pick the right Latin form.</p>
+    <div class="ctrl" style="margin:0">
+     <div><span class="lb">Chapter</span><div class="seg" id="gsCh"></div></div>
+     <div><span class="lb">Questions</span><div class="seg" id="gsMode"><button data-v="mix">Mixed</button><button data-v="form">Name the form</button><button data-v="name">Find the Latin</button></div></div>
+     <div><span class="lb">Length</span><div class="seg" id="gsLen"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="50">50</button></div></div>
+     <button class="btn" id="gsStart" type="button">Start quiz</button>
+    </div>
+   </div>
+   <div class="arena" id="gsArena" hidden></div>
   </div>
   <div id="gr-spot" hidden>
    <div class="ctrl"><div><span class="lb">Chapter</span><div class="seg" id="spCh"></div></div><button class="btn" id="spGo" type="button">Start 10 questions</button></div>
@@ -1007,12 +1020,48 @@ function spotGo(){const qs=Array.from({length:10},spotQ).filter(Boolean);let i=0
    $('#spFb2').innerHTML=`${x.also.length?`<p class="small muted" style="margin-top:10px">The same spelling is also: ${esc(x.also.join('; '))}.</p>`:''}<button class="btn" id="spN" type="button" style="margin-top:12px">Next</button>`;$('#spN').onclick=()=>{i++;q()};$('#spN').focus()};
   $('.opts',a).onclick=e=>{const b=e.target.closest('.opt');if(b)pickA(+b.dataset.k)};gKey=e=>{if(/^[1-4]$/.test(e.key))pickA(+e.key-1)}}
  q()}
+// grammar speed quiz: timed multiple choice on paradigm forms
+const GS={ch:'all',n:20,mode:'mix'},GS_T=8000;
+function gsCells(t){const cells=[];t.c.forEach((r,ri)=>r.forEach((v,ci)=>{if(!/^[–-]$/.test(v)&&t.cols[ci]!=='English')cells.push({v,lab:t.rows[ri]+(t.cols.length>1?' · '+t.cols[ci]:'')})}));return cells}
+function gsQ(){const L=D.tables.filter(t=>GS.ch==='all'||t.ch===+GS.ch);
+ for(let tries=0;tries<60;tries++){const t=L[Math.random()*L.length|0];const cells=gsCells(t);if(cells.length<4)continue;const c=cells[Math.random()*cells.length|0];
+  const kind=GS.mode==='mix'?(Math.random()<.5?'form':'name'):GS.mode;
+  if(kind==='form'){const same=new Set(cells.filter(x=>norm(x.v)===norm(c.v)).map(x=>x.lab));const others=[...new Set(cells.filter(x=>!same.has(x.lab)).map(x=>x.lab))];if(others.length<3)continue;
+   return{t,kind,ask:c.v,ans:c.lab,opts:shuffle([c.lab,...shuffle(others).slice(0,3)]),also:[...same].filter(x=>x!==c.lab),form:c.v,lab:c.lab}}
+  const others=[];const seen=new Set([norm(c.v)]);for(const x of shuffle(cells)){const k=norm(x.v);if(seen.has(k))continue;seen.add(k);others.push(x.v);if(others.length===3)break}if(others.length<3)continue;
+  return{t,kind,ask:c.lab,ans:c.v,opts:shuffle([c.v,...others]),also:[],form:c.v,lab:c.lab}}}
+function gsGo(){stopGame();const qs=[];const seen=new Set();for(let k=0;k<GS.n*4&&qs.length<GS.n;k++){const x=gsQ();if(!x)break;const key=x.t.id+x.lab+x.kind;if(seen.has(key))continue;seen.add(key);qs.push(x)}
+ const a=$('#gsArena');$('#gsPick').hidden=true;a.hidden=false;
+ if(!qs.length){a.innerHTML='<p>No tables for this choice.</p><button class="btn" id="gsBack" type="button">Back</button>';$('#gsBack').onclick=gsBack;return}
+ let i=0,score=0,streak=0,right=0;const missed=[];
+ function q(){stopGame();if(i>=qs.length)return gsEnd();const x=qs[i];
+  a.innerHTML=`<div class="hud"><button class="btn ghost" id="gsQuit" type="button">Quit</button><span>Question ${i+1} of ${qs.length}</span><span>${streak>1?`<span class="badge">Streak ×${streak}</span> `:''}<span class="sc" id="gsSc">${score}</span> pts</span></div>
+  <div class="row" style="gap:14px;margin-bottom:12px"><div class="clock" id="gsClock">${GS_T/1000}</div><div class="timer" style="flex:1;margin:0"><i id="gsBar" style="width:100%"></i></div></div>
+  <div class="prompt"><small style="margin:0 0 8px">${esc(x.t.t)} · Chapter ${RN[x.t.ch]}</small><div class="big ${x.kind==='form'?'la':''}">${esc(x.ask)}</div><small>${x.kind==='form'?'Which form is this?':'Which Latin form is this?'}</small></div>
+  <div class="opts">${x.opts.map((o,k)=>`<button type="button" class="opt ${x.kind==='name'?'la':''}" data-k="${k}"><kbd>${k+1}</kbd><span>${esc(o)}</span></button>`).join('')}</div>`;
+  $('#gsQuit').onclick=gsBack;if(x.kind==='form')autoSay(x.form,'la');
+  const t0=performance.now();let done=false,rem=GS_T;
+  const tick=now=>{rem=Math.max(0,GS_T-(now-t0));const bar=$('#gsBar');if(!bar)return;bar.style.width=rem/GS_T*100+'%';const c=$('#gsClock');c.textContent=Math.ceil(rem/1000);c.classList.toggle('low',rem<2000);bar.parentNode.classList.toggle('low',rem<2000);if(rem<=0)return pickA(-1);gRaf=requestAnimationFrame(tick)};gRaf=requestAnimationFrame(tick);
+  function pickA(k){if(done)return;done=true;cancelAnimationFrame(gRaf);const ok=k>=0&&x.opts[k]===x.ans;
+   $$('.opt',a).forEach((b,j)=>{b.disabled=true;if(x.opts[j]===x.ans)b.classList.add('ok');else if(j===k)b.classList.add('bad')});
+   if(ok){const pts=Math.round((50+100*rem/GS_T)*(1+.1*Math.min(streak,5)));score+=pts;streak++;right++;$('.prompt',a).insertAdjacentHTML('beforeend',`<span class="pop">+${pts}</span>`)}else{streak=0;missed.push(x)}
+   if(x.also.length)$('.prompt',a).insertAdjacentHTML('beforeend',`<small style="margin-top:8px">Same spelling: ${esc(x.also.join('; '))}</small>`);
+   $('#gsSc').textContent=score;gTimer=setTimeout(()=>{i++;q()},ok?700:(x.also.length?2400:1700))}
+  $('.opts',a).onclick=e=>{const b=e.target.closest('.opt');if(b)pickA(+b.dataset.k)};
+  gKey=e=>{if(/^[1-4]$/.test(e.key))pickA(+e.key-1)}}
+ function gsEnd(){stopGame();const prev=S.best.gspeed;const nb=prev==null||score>prev;if(nb)S.best.gspeed=score;addXP(score/10);
+  a.innerHTML=`<div class="panel endc"><p class="muted" style="margin:0">Grammar speed quiz</p><div class="sc">${score}</div><p>points${nb&&score>0?' · <span class="badge">New personal best</span>':` · best ${prev}`}</p><p>${right} of ${qs.length} correct · +${Math.round(score/10)} XP</p>
+  <div class="row" style="justify-content:center"><button class="btn" id="gsAgain" type="button">Play again</button><button class="btn ghost" id="gsBack2" type="button">Change settings</button></div>
+  ${missed.length?`<div class="miss"><h3>Forms to review</h3><table class="tbl"><thead><tr><th>Table</th><th>Form</th><th>Latin</th></tr></thead>${missed.map(x=>`<tr><td>${esc(x.t.t)}</td><td>${esc(x.lab)}</td><td class="la">${esc(x.form)} ${spk(x.form,'la','sm')}</td></tr>`).join('')}</table></div>`:''}</div>`;
+  $('#gsAgain').onclick=gsGo;$('#gsBack2').onclick=gsBack}
+ q();window.scrollTo(0,0)}
+function gsBack(){stopGame();$('#gsPick').hidden=false;$('#gsArena').hidden=true;$('#gsArena').innerHTML=''}
 // rules
 const RU={ch:'all'};
 function ruRender(){const L=D.gram.filter(g=>RU.ch==='all'||g.ch===+RU.ch||(g.ch===0&&RU.ch==='all'));
  $('#ruList').innerHTML=[0,1,2,3,4,5].map(c=>{const gs=L.filter(g=>g.ch===c);if(!gs.length)return '';return `<h3 style="margin-top:18px">${c?'Chapter '+RN[c]:'Before you translate'}</h3>${gs.map(g=>`<details class="rule"><summary>${esc(g.q)}</summary><div class="body">${esc(g.a)}${g.h?`<div class="hook"><b>Memory hook:</b> ${esc(g.h)}</div>`:''}</div></details>`).join('')}`}).join('')}
 let grInit=false;const GR={tab:'tables'};
-function grTab(v){GR.tab=v;['tables','spot','rules'].forEach(k=>$('#gr-'+k).hidden=k!==v);if(v==='spot'&&!$('#spArena').innerHTML)spotGo();if(v==='rules')ruRender()}
+function grTab(v){GR.tab=v;if(v!=='speed'&&!$('#gsArena').hidden)gsBack();['tables','speed','spot','rules'].forEach(k=>$('#gr-'+k).hidden=k!==v);if(v==='spot'&&!$('#spArena').innerHTML)spotGo();if(v==='rules')ruRender()}
 R.grammar=()=>{if(!grInit){grInit=true;
  segSet($('#grTabs'),GR.tab,grTab);
  seg($('#ptCh'),chVals(),PT.ch,v=>{PT.ch=v;ptFill()});$('#ptGroup').onchange=e=>{PT.g=e.target.value;ptFill()};$('#ptSel').onchange=e=>{PT.id=e.target.value;ptRender()};
@@ -1020,6 +1069,7 @@ R.grammar=()=>{if(!grInit){grInit=true;
  $('#ptCheck').onclick=()=>ptCheck(false);$('#ptShow').onclick=()=>ptCheck(true);$('#ptNew').onclick=ptRender;
  $('#ptRand').onclick=()=>{const L=ptList();if(!L.length)return;PT.id=L[Math.random()*L.length|0].id;$('#ptSel').value=PT.id;ptRender()};
  $('#ptTbl').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();const ins=$$('#ptTbl input');const k=ins.indexOf(e.target);if(k<ins.length-1)ins[k+1].focus();else $('#ptCheck').click()});
+ seg($('#gsCh'),chVals(),GS.ch,v=>GS.ch=v);segSet($('#gsMode'),GS.mode,v=>GS.mode=v);segSet($('#gsLen'),GS.n,v=>GS.n=+v);$('#gsStart').onclick=gsGo;
  seg($('#spCh'),chVals(),SP.ch,v=>SP.ch=v);$('#spGo').onclick=spotGo;
  seg($('#ruCh'),chVals(),RU.ch,v=>{RU.ch=v;ruRender()});$('#ruOpen').onclick=()=>{const all=$$('#ruList details');const open=all.some(d=>!d.open);all.forEach(d=>d.open=open);$('#ruOpen').textContent=open?'Close all':'Open all'};
  ptFill()}
